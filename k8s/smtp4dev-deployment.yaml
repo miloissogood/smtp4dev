@@ -17,7 +17,7 @@ spec:
         - name: harbor-secret
       containers:
         - name: smtp4dev
-          image: host.docker.internal:8080/my-project/smtp4dev:v1
+          image: 192.168.0.127:8080/my-project/smtp4dev:v1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

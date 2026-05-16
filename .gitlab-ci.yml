@@ -30,7 +30,7 @@ deploy_smtp4dev:
     - |
       kubectl create secret docker-registry harbor-secret \
         --namespace="$K8S_NAMESPACE" \
-        --docker-server=localhost:8080 \
+        --docker-server=192.168.0.127:8080 \
         --docker-username="$harbor_account" \
         --docker-password="$harbor_pw" \
         --dry-run=client -o yaml | kubectl apply -f -
