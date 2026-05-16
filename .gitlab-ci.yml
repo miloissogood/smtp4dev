@@ -1,27 +1,40 @@
 stages:
   - deploy
 
-deploy:
+deploy_smtp4dev:
   stage: deploy
-  image: bitnami/kubectl:latest
+
+  tags:
+    - test-ruuner
+
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
     - when: never
+
+  variables:
+    K8S_NAMESPACE: default
+
   before_script:
     - mkdir -p ~/.kube
     - printf '%s' "$KUBE_CONFIG" > ~/.kube/config
     - chmod 600 ~/.kube/config
+    - kubectl version --client
+    - kubectl get nodes
+
   script:
     - |
       kubectl create secret docker-registry harbor-secret \
-        --namespace=default \
+        --namespace="$K8S_NAMESPACE" \
         --docker-server=localhost:8080 \
         --docker-username="$harbor_account" \
         --docker-password="$harbor_pw" \
         --dry-run=client -o yaml | kubectl apply -f -
-    - |
-      for file in k8s/*.yaml; do
-        kubectl apply -f "$file"
-      done
-    - kubectl rollout status deployment/smtp4dev -n default
+
+    - kubectl apply -f k8s/ -n "$K8S_NAMESPACE"
+
+    - kubectl rollout status deployment/smtp4dev -n "$K8S_NAMESPACE"
