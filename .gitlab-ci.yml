@@ -35,6 +35,6 @@ deploy_smtp4dev:
         --docker-password="$harbor_pw" \
         --dry-run=client -o yaml | kubectl apply -f -
 
-    - kubectl apply -f k8s/ -n "$K8S_NAMESPACE"
+    - kubectl apply -f k8s/
 
     - kubectl rollout status deployment/smtp4dev -n "$K8S_NAMESPACE"
