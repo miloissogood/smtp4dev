@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ingress-nginx-smtp4dev
+  namespace: ingress-nginx
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/component: controller
+    app.kubernetes.io/instance: ingress-nginx
+    app.kubernetes.io/name: ingress-nginx
+  ports:
+    - name: http-smtp4dev
+      port: 8081
+      protocol: TCP
+      targetPort: http
+    - name: smtp-smtp4dev
+      port: 2525
+      protocol: TCP
+      targetPort: 2525

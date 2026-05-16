@@ -1,0 +1,27 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    - when: never
+  before_script:
+    - mkdir -p ~/.kube
+    - printf '%s' "$KUBE_CONFIG" > ~/.kube/config
+    - chmod 600 ~/.kube/config
+  script:
+    - |
+      kubectl create secret docker-registry harbor-secret \
+        --namespace=default \
+        --docker-server=localhost:8080 \
+        --docker-username="$harbor_account" \
+        --docker-password="$harbor_pw" \
+        --dry-run=client -o yaml | kubectl apply -f -
+    - |
+      for file in k8s/*.yaml; do
+        kubectl apply -f "$file"
+      done
+    - kubectl rollout status deployment/smtp4dev -n default
